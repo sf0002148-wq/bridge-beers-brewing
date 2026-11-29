@@ -1,0 +1,17 @@
+
+#archive .v69-beer-notice { display:flex; align-items:flex-start; gap:12px; margin:20px 0; padding:16px 18px; border:1px solid #c8955e55; border-radius:5px; background:rgba(217,184,138,.065); color:#f5eee2; font-size:14px; line-height:1.75; }
+.v69-beer-notice > svg { flex:none; margin-top:3px; color:var(--gold); }
+.v69-beer-notice > div { min-width:0; }
+.v69-beer-notice strong { color:var(--gold); font-size:14px; }
+#archive .v69-beer-notice p { margin:4px 0 6px; color:#f5eee2; font-size:14px; }
+#archive .v69-beer-notice a { color:var(--gold); text-decoration:underline; text-underline-offset:3px; }
+#shops .v69-shop-update { margin:20px 0 12px; font-size:13px; line-height:1.75; color:#514b40; }
+#shops .v69-shop-update a { color:#805033; text-decoration:underline; text-underline-offset:3px; }
+.v69-drinking-note { grid-column:1/-1; color:#e5dac8; font-size:12px; line-height:1.65; }
+@media(max-width:600px) { #archive .v69-beer-notice { padding:12px; gap:9px; } }
+
+/* v71: footer privacy disclosure */
+.v71-privacy {grid-column:1/-1;color:#e5dac8;font-size:12px;line-height:1.75;overflow-wrap:anywhere;}
+.v71-privacy summary {cursor:pointer;width:fit-content;}
+.v71-privacy p {margin:8px 0 0;}
+.v71-privacy a {color:#e9bf8a;text-decoration:underline;}
