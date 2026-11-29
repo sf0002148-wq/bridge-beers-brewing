@@ -1,0 +1,143 @@
+name: Portfolio Screenshots
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+
+      - name: Capture website
+        run: |
+          mkdir -p screenshots
+
+          cat > capture.cjs <<'EOF'
+          const { chromium, devices } = require('playwright');
+
+          const url =
+            'https://sf0002148-wq.github.io/bridge-beers-brewing/';
+
+          (async () => {
+            const browser = await chromium.launch();
+
+            async function prepare(page) {
+              const response = await page.goto(url, {
+                waitUntil: 'load',
+                timeout: 60000
+              });
+
+              if (!response || !response.ok()) {
+                throw new Error('Website could not be loaded');
+              }
+
+              await page.evaluate(async () => {
+                const fonts = [
+                  ['600 32px Cinzel', 'BRIDGE BEERS BREWING'],
+                  ['500 24px "Zen Old Mincho"', '店舗情報'],
+                  ['400 16px "Zen Kaku Gothic Antique"', 'クラフトビール']
+                ];
+
+                for (const [font, sample] of fonts) {
+                  const faces = await document.fonts.load(font, sample);
+                  if (!faces.length || faces.some(f => f.status !== 'loaded')) {
+                    throw new Error('Font unavailable: ' + font);
+                  }
+                }
+
+                await document.fonts.ready;
+              });
+
+              await page.waitForTimeout(4000);
+            }
+
+            async function shot(page, name) {
+              await page.waitForTimeout(2500);
+              await page.screenshot({
+                path: 'screenshots/' + name + '.png'
+              });
+            }
+
+            const pc = await browser.newPage({
+              viewport: { width: 1440, height: 900 },
+              deviceScaleFactor: 1,
+              locale: 'ja-JP'
+            });
+
+            await prepare(pc);
+            await shot(pc, '01_PC_top');
+
+            const mobile = await browser.newPage({
+              ...devices['iPhone 13'],
+              locale: 'ja-JP'
+            });
+
+            await prepare(mobile);
+            await shot(mobile, '02_mobile_top');
+
+            await pc.setViewportSize({
+              width: 1440, height: 1000
+            });
+
+            const sections = [
+              ['experience', '03_experience'],
+              ['archive', '04_beers'],
+              ['story', '05_story'],
+              ['shops', '06_shops']
+            ];
+
+            for (const [id, name] of sections) {
+              await pc.evaluate(id => {
+                const el = document.getElementById(id);
+                const header = document.querySelector('header');
+                window.scrollTo({
+                  top: el.getBoundingClientRect().top +
+                    window.scrollY -
+                    header.getBoundingClientRect().bottom,
+                  behavior: 'instant'
+                });
+              }, id);
+
+              await shot(pc, name);
+            }
+
+            const photo = pc.locator('#archive .beer-photo').first();
+            await photo.scrollIntoViewIfNeeded();
+            await pc.mouse.move(5, 5);
+            await pc.waitForTimeout(2500);
+
+            await photo.screenshot({
+              path: 'screenshots/07_pairing_normal.png'
+            });
+
+            await photo.hover();
+            await pc.waitForTimeout(2000);
+
+            await photo.screenshot({
+              path: 'screenshots/08_pairing_hover.png'
+            });
+
+            await browser.close();
+          })().catch(error => {
+            console.error(error);
+            process.exit(1);
+          });
+          EOF
+
+          node capture.cjs
+
+      - name: Save screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BRIDGE_BEERS_screenshots
+          path: screenshots/
+          retention-days: 7
